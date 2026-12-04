@@ -20,8 +20,12 @@ def named_l2tp(value):
     return isinstance(value, str) and bool(re.fullmatch(r'l2p[0-9a-f]{8}', value))
 
 
+def named_proxy(value):
+    return isinstance(value, str) and bool(re.fullmatch(r'pxy[0-9a-f]{8}', value))
+
+
 def managed(value):
-    return named(value) or named_l2tp(value)
+    return named(value) or named_l2tp(value) or named_proxy(value)
 
 
 def database():

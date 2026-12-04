@@ -11,6 +11,7 @@ from dataclasses import dataclass, replace
 
 import clientids
 import l2tpprofiles
+import proxyprofiles
 import geoip
 from nativeid import DEVICE as OPENVPN_DEVICE
 from router import Problem, atomic, command
@@ -21,7 +22,7 @@ MAX_BYTES = 32768
 PPP_DEVICE = 'se-l2tp'
 POLICY_PREFIX = '# smart-vpn-policy-v1 '
 SERVICE_PREFIX = '# smart-vpn-policy-v2 '
-SERVICES = ('auto', 'openvpn', 'l2tp', 'other')
+SERVICES = ('auto', 'openvpn', 'l2tp', 'proxy', 'other')
 
 
 class RowError(Problem):
@@ -327,6 +328,7 @@ def describe(policy, catalog=False):
     if catalog:
         result['openvpn_clients'] = clientids.routing_catalog()
         result['l2tp_clients'] = l2tpprofiles.catalog()
+        result['proxy_clients'] = proxyprofiles.catalog()
         try:
             info = geoip.metadata()
             result.update(country_options=info['countries'], geoip_release=info['release'])
@@ -357,6 +359,7 @@ def save(request):
         assigned = policy.source_services + policy.destination_services + (policy.geo_service,)
         known = {item['id'] for item in clientids.routing_catalog()}
         known.update(item['id'] for item in l2tpprofiles.catalog())
+        known.update(item['id'] for item in proxyprofiles.catalog())
         if any(
             (clientids.managed(choice) or choice == l2tpprofiles.DEFAULT_TARGET) and choice not in known
             for choice in assigned

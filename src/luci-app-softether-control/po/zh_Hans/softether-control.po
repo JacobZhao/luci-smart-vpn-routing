@@ -521,3 +521,279 @@ msgstr "正在协商 L2TP 和 PPP"
 
 msgid "PPP connected with policy routing"
 msgstr "PPP 已连接，策略路由已安装"
+
+msgid "Proxy / Tunnel"
+msgstr "代理与隧道"
+
+msgid "Proxy / Tunnel Client"
+msgstr "代理与隧道客户端"
+
+msgid "Delete the proxy client “%s”?"
+msgstr "确定删除代理客户端“%s”？"
+
+msgid "Import URI / JSON"
+msgstr "导入链接 / JSON"
+
+msgid "Parse & Review"
+msgstr "解析并预览"
+
+msgid "Paste a PassWall2 share link or a sing-box / Xray outbound JSON object."
+msgstr "粘贴 PassWall2 分享链接或 sing-box / Xray 出站 JSON 配置。"
+
+msgid "Quick import"
+msgstr "快速导入"
+
+msgid "Parse URI / JSON"
+msgstr "解析链接 / JSON"
+
+msgid "Imported from URI/JSON. Leave blank to keep."
+msgstr "已从链接/JSON 导入，留空则继续使用。"
+
+msgid "Edit proxy client"
+msgstr "编辑代理客户端"
+
+msgid "Add proxy client"
+msgstr "添加代理客户端"
+
+msgid "Proxy client saved."
+msgstr "代理客户端已保存。"
+
+msgid "Execution core"
+msgstr "执行核心"
+
+msgid "Available cores"
+msgstr "可用核心"
+
+msgid "Not installed"
+msgstr "未安装"
+
+msgid "Installed"
+msgstr "已安装"
+
+msgid "Automatic"
+msgstr "自动"
+
+msgid "Client process"
+msgstr "客户端进程"
+
+msgid "TUN MTU"
+msgstr "TUN MTU"
+
+msgid "Authentication password"
+msgstr "认证密码"
+
+msgid "Authentication type"
+msgstr "认证类型"
+
+msgid "VMess encryption"
+msgstr "VMess 加密"
+
+msgid "Flow"
+msgstr "流控 (Flow)"
+
+msgid "VLESS encryption"
+msgstr "VLESS 加密"
+
+msgid "Shadowsocks method"
+msgstr "Shadowsocks 加密方式"
+
+msgid "SIP003 plugin"
+msgstr "SIP003 插件"
+
+msgid "Plugin options"
+msgstr "插件参数"
+
+msgid "ShadowTLS version"
+msgstr "ShadowTLS 版本"
+
+msgid "ShadowTLS SNI"
+msgstr "ShadowTLS SNI"
+
+msgid "ShadowTLS password"
+msgstr "ShadowTLS 密码"
+
+msgid "ShadowTLS uTLS fingerprint"
+msgstr "ShadowTLS uTLS 指纹"
+
+msgid "SSR cipher"
+msgstr "SSR 加密方式"
+
+msgid "SSR protocol"
+msgstr "SSR 协议"
+
+msgid "SSR protocol param"
+msgstr "SSR 协议参数"
+
+msgid "SSR obfs"
+msgstr "SSR 混淆"
+
+msgid "SSR obfs param"
+msgstr "SSR 混淆参数"
+
+msgid "Upload bandwidth (Mbps)"
+msgstr "上行带宽 (Mbps)"
+
+msgid "Download bandwidth (Mbps)"
+msgstr "下行带宽 (Mbps)"
+
+msgid "0 uses BBR in Hysteria2; required for Hysteria v1."
+msgstr "Hysteria2 填 0 将使用 BBR；Hysteria v1 必须填写正整数。"
+
+msgid "Obfuscation type"
+msgstr "混淆类型"
+
+msgid "Obfuscation password"
+msgstr "混淆密码"
+
+msgid "Port hopping range"
+msgstr "端口跳跃范围"
+
+msgid "Optional, e.g. 20000-30000"
+msgstr "可选，例如 20000-30000"
+
+msgid "Hop interval (s)"
+msgstr "跳跃间隔（秒）"
+
+msgid "Congestion control"
+msgstr "拥塞控制"
+
+msgid "UDP relay mode"
+msgstr "UDP 转发模式"
+
+msgid "Heartbeat (s)"
+msgstr "心跳间隔（秒）"
+
+msgid "Local private key"
+msgstr "本端私钥"
+
+msgid "Peer public key"
+msgstr "对端公钥"
+
+msgid "Pre-shared key"
+msgstr "预共享密钥"
+
+msgid "Local tunnel CIDR(s)"
+msgstr "本端隧道地址 (CIDR)"
+
+msgid "Reserved bytes"
+msgstr "保留字节 (Reserved)"
+
+msgid "Persistent keepalive (s)"
+msgstr "持久保活（秒）"
+
+msgid "Transport"
+msgstr "传输协议"
+
+msgid "WebSocket Host"
+msgstr "WebSocket Host"
+
+msgid "WebSocket Path"
+msgstr "WebSocket 路径"
+
+msgid "HTTP / XHTTP Host"
+msgstr "HTTP / XHTTP Host"
+
+msgid "HTTP / XHTTP Path"
+msgstr "HTTP / XHTTP 路径"
+
+msgid "gRPC serviceName"
+msgstr "gRPC 服务名"
+
+msgid "gRPC multi mode"
+msgstr "gRPC 多路模式"
+
+msgid "XHTTP mode"
+msgstr "XHTTP 模式"
+
+msgid "mKCP header"
+msgstr "mKCP 伪装头"
+
+msgid "mKCP seed"
+msgstr "mKCP 混淆种子"
+
+msgid "TCP masquerade"
+msgstr "TCP 伪装"
+
+msgid "TCP HTTP Host"
+msgstr "TCP HTTP Host"
+
+msgid "TCP HTTP Path"
+msgstr "TCP HTTP 路径"
+
+msgid "TLS Server Name (SNI)"
+msgstr "TLS 服务器名称 (SNI)"
+
+msgid "Allow insecure certificate"
+msgstr "允许不安全证书"
+
+msgid "Disable SNI"
+msgstr "禁用 SNI"
+
+msgid "uTLS fingerprint"
+msgstr "uTLS 指纹"
+
+msgid "Pinned cert SHA-256"
+msgstr "证书 SHA-256 指纹"
+
+msgid "Outbound JSON"
+msgstr "出站 JSON 配置"
+
+msgid "Current tunnel routes"
+msgstr "当前隧道路由"
+
+msgid "Automatic prefers OpenVPN when multiple services are connected. Rules assigned to a disconnected service or Other use the ordinary route. Reconnect the active VPNs to apply saved changes."
+msgstr "多个服务同时连接时，自动模式优先使用 OpenVPN。分配给未连接服务或「其他」的规则走常规路由。修改规则后请重连已激活的 VPN 以生效。"
+
+msgid "Install the required proxy core package via opkg and retry."
+msgstr "请通过 opkg 安装所需的代理核心软件包后重试。"
+
+msgid "Review the server, port, protocol settings, and router system log."
+msgstr "请检查服务器、端口、协议配置及路由器系统日志。"
+
+msgid "Check the reported phase, server settings, and VPN firewall zone."
+msgstr "请检查当前阶段、服务器设置和 VPN 防火墙区域。"
+
+msgid "Import URI / URL"
+msgstr "导入链接 / 订阅"
+
+msgid "Subscription URL (resolves single or multiple clients)"
+msgstr "订阅链接（从单个 URL 解析一个或多个客户端）"
+
+msgid "Resolve URL"
+msgstr "解析订阅"
+
+msgid "Or paste share link(s), base64 subscription, or JSON"
+msgstr "或粘贴多行分享链接、Base64 订阅内容或 JSON 配置"
+
+msgid "Parse pasted text"
+msgstr "解析粘贴内容"
+
+msgid "Filter resolved clients"
+msgstr "筛选已解析的客户端"
+
+msgid "Select all"
+msgstr "全选"
+
+msgid "Select none"
+msgstr "全不选"
+
+msgid "Enable imported clients"
+msgstr "启用导入的客户端"
+
+msgid "Import selected"
+msgstr "导入所选"
+
+msgid "Import selected (%d)"
+msgstr "导入所选 (%d)"
+
+msgid "Select at least one resolved client to import."
+msgstr "请至少选择一个已解析的客户端。"
+
+msgid "Resolved %d client(s)."
+msgstr "已解析 %d 个客户端。"
+
+msgid "Skipped %d unsupported or invalid line(s)."
+msgstr "已跳过 %d 条不支持或无效的记录。"
+
+msgid "Imported %d proxy client(s)."
+msgstr "已导入 %d 个代理客户端。"

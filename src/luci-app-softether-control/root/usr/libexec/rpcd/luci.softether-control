@@ -16,6 +16,7 @@ DIAGNOSTICS='/usr/libexec/softether-control/diagnostics.py'
 L2CLIENTS='/usr/libexec/softether-control/l2tpclients.py'
 L2TP='/usr/libexec/softether-control/l2tp.py'
 L2TP_RUN='/var/run/softether-l2tp'
+PROXYCLIENTS='/usr/libexec/softether-control/proxyclients.py'
 ROUTING='/usr/libexec/softether-control/routing.py'
 ROUTE_FILE='/etc/softether-control/routes.conf'
 LEGACY_ROUTE_FILE='/etc/softether-routes.conf'
@@ -202,13 +203,15 @@ replace_ca() {
 
 case "${1:-}" in
     list)
-        printf '%s\n' '{"client_diagnostics":{"id":""},"l2tp_clients":{},"l2tp_get":{"id":""},"l2tp_profile_save":{"id":"","revision":"","profile":{},"apply":false},"l2tp_enable":{"changes":[],"apply":false},"l2tp_action":{"id":"","action":"","revision":""},"ovpn_clients":{},"ovpn_get":{"id":""},"ovpn_import":{"name":"","content":""},"ovpn_save":{"id":"","revision":"","profile":{},"content":"","apply":false},"ovpn_enable":{"changes":[],"apply":false},"ovpn_action":{"id":"","action":"","revision":""},"status":{},"setup":{},"connect":{},"disconnect":{},"replace_ca":{"pem":""},"l2tp_status":{},"l2tp_save":{"server":"","remote_id":"","zone":"","username":"","password":"","psk":""},"l2tp_connect":{},"l2tp_disconnect":{},"routing_get":{},"routing_save":{"destinations":[],"revision":"","sources":[],"countries":[],"all_destinations":false,"via":{}}}'
+        printf '%s\n' '{"client_diagnostics":{"id":""},"l2tp_clients":{},"l2tp_get":{"id":""},"l2tp_profile_save":{"id":"","revision":"","profile":{},"apply":false},"l2tp_enable":{"changes":[],"apply":false},"l2tp_action":{"id":"","action":"","revision":""},"proxy_clients":{},"proxy_get":{"id":""},"proxy_import":{"uri":""},"proxy_resolve":{"uri":"","url":""},"proxy_import_batch":{"token":"","indices":[],"enabled":true},"proxy_save":{"id":"","revision":"","profile":{},"uri":"","apply":false},"proxy_enable":{"changes":[],"apply":false},"proxy_action":{"id":"","action":"","revision":""},"ovpn_clients":{},"ovpn_get":{"id":""},"ovpn_import":{"name":"","content":""},"ovpn_save":{"id":"","revision":"","profile":{},"content":"","apply":false},"ovpn_enable":{"changes":[],"apply":false},"ovpn_action":{"id":"","action":"","revision":""},"status":{},"setup":{},"connect":{},"disconnect":{},"replace_ca":{"pem":""},"l2tp_status":{},"l2tp_save":{"server":"","remote_id":"","zone":"","username":"","password":"","psk":""},"l2tp_connect":{},"l2tp_disconnect":{},"routing_get":{},"routing_save":{"destinations":[],"revision":"","sources":[],"countries":[],"all_destinations":false,"via":{}}}'
         ;;
     call)
         case "${2:-}" in
             client_diagnostics) "$DIAGNOSTICS";;
             l2tp_clients|l2tp_get) "$L2CLIENTS" "$2";;
             l2tp_profile_save|l2tp_enable|l2tp_action) lock_mutation; "$L2CLIENTS" "$2";;
+            proxy_clients|proxy_get|proxy_import|proxy_resolve) "$PROXYCLIENTS" "$2";;
+            proxy_save|proxy_enable|proxy_action|proxy_import_batch) lock_mutation; "$PROXYCLIENTS" "$2";;
             ovpn_clients|ovpn_get|ovpn_import) "$CLIENTS" "$2";;
             ovpn_save|ovpn_enable|ovpn_action) lock_mutation; "$CLIENTS" "$2";;
             status) status;;

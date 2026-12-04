@@ -3,12 +3,12 @@
 include $(TOPDIR)/rules.mk
 
 PKG_NAME:=luci-app-softether-control
-PKG_VERSION:=0.5.0
-PKG_RELEASE:=2
+PKG_VERSION:=0.6.0
+PKG_RELEASE:=1
 PKG_PO_VERSION:=$(PKG_VERSION)-r$(PKG_RELEASE)
 PKG_LICENSE:=GPL-2.0-only MIT CC-BY-4.0
 
-LUCI_TITLE:=Smart VPN Routing for OpenVPN and L2TP/IPsec
+LUCI_TITLE:=Smart VPN Routing for OpenVPN, L2TP/IPsec, and Proxy Tunnels
 LUCI_DEPENDS:=+luci-base +rpcd +openvpn-openssl +firewall4 +ip-full +jsonfilter +jshn +openssl-util \
 	+xl2tpd +strongswan-charon +strongswan-swanctl +strongswan-mod-kernel-netlink \
 	+strongswan-mod-socket-default +strongswan-mod-random +strongswan-mod-openssl \

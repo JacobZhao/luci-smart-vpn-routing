@@ -19,7 +19,7 @@ var listClients = method('ovpn_clients'),
 	enableClients = method('ovpn_enable', ['changes', 'apply']),
 	run = method('ovpn_action', ['id', 'action', 'revision']);
 return clientView.create(
-	{ 'smartvpn.clientlist': '958d9cf63ff6d56f', 'smartvpn.connectiondetails': '9e1049522d437d71' },
+	{ 'smartvpn.clientlist': '4f4b38cc978ced9a', 'smartvpn.connectiondetails': 'dbd8ff1de2a2a5e6' },
 	function (clientList, connectionDetails) {
 		var baseURL = function (page) {
 			return L.url('admin', 'services', 'softether-control', page);

@@ -15,6 +15,7 @@ import tempfile
 
 import clientids
 import l2tpprofiles
+import proxyprofiles
 import geoip
 import routing
 import servicepaths
@@ -66,7 +67,34 @@ L2TP_SLOTS = tuple(
     )
     for i, hook in enumerate(range(SECONDARY.hook + 1, 50))
 )
-SLOTS = (PRIMARY, SECONDARY, *EXTRA_SLOTS, *L2TP_SLOTS)
+PROXY_SLOTS = tuple(
+    Slot(
+        20560 + i,
+        11600 + i,
+        (len(EXTRA_SLOTS) + len(L2TP_SLOTS) + i + 1) << 16,
+        'owner-proxy-%d.json' % i,
+        51 + i,
+        PROFILE_MASK,
+    )
+    for i in range(16)
+)
+SLOTS = (PRIMARY, SECONDARY, *EXTRA_SLOTS, *L2TP_SLOTS, *PROXY_SLOTS)
+
+
+def _slots_for(protocol):
+    if clientids.named_l2tp(protocol):
+        return L2TP_SLOTS
+    if clientids.named_proxy(protocol):
+        return PROXY_SLOTS
+    return EXTRA_SLOTS
+
+
+def _slot_family(name):
+    if clientids.named_l2tp(name):
+        return 'l2tp'
+    if clientids.named_proxy(name):
+        return 'proxy'
+    return 'openvpn'
 
 
 def device_for(protocol):
@@ -86,22 +114,23 @@ def client_sessions():
 
 
 def free_slot(protocol='openvpn'):
-    l2tp = clientids.named_l2tp(protocol)
-    slots = L2TP_SLOTS if l2tp else EXTRA_SLOTS
+    family = _slot_family(protocol)
+    slots = _slots_for(protocol)
     used = {
         json.loads(file.read_text()).get('slot')
         for file in client_sessions()
-        if clientids.named_l2tp(file.parent.name) == l2tp
+        if _slot_family(file.parent.name) == family
     }
     for i, slot in enumerate(slots):
         if i not in used and not owner(slot):
             return i
-    raise Problem('All concurrent %s client slots are in use.' % ('L2TP/IPsec' if l2tp else 'OpenVPN'))
+    labels = {'l2tp': 'L2TP/IPsec', 'proxy': 'Proxy / Tunnel', 'openvpn': 'OpenVPN'}
+    raise Problem('All concurrent %s client slots are in use.' % labels[family])
 
 
 def slot_for(protocol, policy):
     if clientids.managed(protocol):
-        slots = L2TP_SLOTS if clientids.named_l2tp(protocol) else EXTRA_SLOTS
+        slots = _slots_for(protocol)
         index = json.loads(client_session(protocol).read_text())['slot']
         if type(index) is not int or not 0 <= index < len(slots):
             raise Problem('Invalid VPN session routing slot.')
@@ -159,7 +188,7 @@ def check_slots(slot=PRIMARY, assigned=False):
     for item in rules():
         if slot.mask == PROFILE_MASK and any(
             other != slot and matches_rule(item, other) and owner(other)
-            for other in (*EXTRA_SLOTS, *L2TP_SLOTS)
+            for other in (*EXTRA_SLOTS, *L2TP_SLOTS, *PROXY_SLOTS)
         ):
             continue
         mask = number(item.get('fwmask', 0))
@@ -364,9 +393,9 @@ def classifier(table, policy, devices, blocks=(), slot=PRIMARY, groups=None):
     return '\n'.join(lines) + '\n'
 
 
-def bypass_ranges(main_routes, peer, *companions):
+def bypass_ranges(main_routes, *peers):
     blocks = ['0.0.0.0/8', '127.0.0.0/8', '169.254.0.0/16', '224.0.0.0/4', '240.0.0.0/4']
-    blocks.extend(str(addr) + '/32' for addr in (peer, *companions) if addr.version == 4)
+    blocks.extend(str(addr) + '/32' for addr in peers if addr is not None and addr.version == 4)
     # A destination behind a remote VPN may also be RFC1918. Only local on-link
     # networks are bypassed, leaving those remote private networks selectable.
     blocks.extend(
@@ -384,7 +413,11 @@ def transport_peers():
     peers = []
     paths = [
         RUN / 'l2tp.peer',
-        *(f.parent / 'peer' for f in client_sessions() if clientids.named_l2tp(f.parent.name)),
+        *(
+            f.parent / 'peer'
+            for f in client_sessions()
+            if clientids.named_l2tp(f.parent.name) or clientids.named_proxy(f.parent.name)
+        ),
     ]
     for path in paths:
         if path.is_file():
@@ -397,7 +430,13 @@ def transport_peers():
 
 
 def refresh_bypasses():
-    states = [state for slot in SLOTS if (state := owner(slot)) and state['active'] and state.get('peer')]
+    states = [
+        state
+        for slot in SLOTS
+        if (state := owner(slot))
+        and state['active']
+        and (state.get('peer') or clientids.named_proxy(state.get('protocol')))
+    ]
     if not states:
         return
     main = json.loads(command('ip', '-j', '-4', 'route', 'show', 'table', 'main').stdout)
@@ -409,16 +448,27 @@ def refresh_bypasses():
     nft_file('\n'.join(lines) + '\n')
 
 
-def l2tp_peer(peer=None, protocol='l2tp'):
-    path = client_session(protocol).parent / 'peer' if clientids.named_l2tp(protocol) else RUN / 'l2tp.peer'
-    if peer is None and not path.exists():
+def session_peer(peer=None, protocol='l2tp'):
+    if clientids.named_l2tp(protocol) or clientids.named_proxy(protocol):
+        path = client_session(protocol).parent / 'peer'
+    else:
+        path = RUN / 'l2tp.peer'
+    if not peer and not path.exists():
         return
     with locked():
-        if peer is None:
+        if not peer:
             path.unlink(missing_ok=True)
         else:
-            atomic(path, str(ipaddress.IPv4Address(peer)))
+            atomic(path, str(ipaddress.ip_address(peer)))
         refresh_bypasses()
+
+
+def l2tp_peer(peer=None, protocol='l2tp'):
+    session_peer(peer, protocol)
+
+
+def proxy_peer(peer=None, protocol=''):
+    session_peer(peer, protocol)
 
 
 def activate(protocol, policy, peer, gateway, zone, checkpoint=None):
@@ -426,11 +476,16 @@ def activate(protocol, policy, peer, gateway, zone, checkpoint=None):
         deactivate(protocol)
         return
     try:
-        peer = ipaddress.ip_address(peer)
+        if peer:
+            peer = ipaddress.ip_address(peer)
+        elif clientids.named_proxy(protocol):
+            peer = None
+        else:
+            raise ValueError('Missing peer address')
         gateway = str(ipaddress.IPv4Address(gateway)) if gateway else None
     except ValueError as exc:
         raise Problem('The negotiated VPN endpoint or gateway is unavailable.') from exc
-    if protocol != 'l2tp' and not clientids.named_l2tp(protocol) and not gateway:
+    if protocol != 'l2tp' and not clientids.named_l2tp(protocol) and not clientids.named_proxy(protocol) and not gateway:
         # With topology subnet, OpenVPN can negotiate only an address/netmask.
         # A layer-3 TUN sends the IP packet directly to its peer; TAP needs a next hop.
         flags = Path('/sys/class/net', device_for(protocol), 'flags')
@@ -461,7 +516,7 @@ def activate(protocol, policy, peer, gateway, zone, checkpoint=None):
             'ranges': len(plan.forced) + len(plan.inherited) if plan else len(targets),
             'revision': policy.revision(),
             'assigned': policy.parallel,
-            'peer': str(peer),
+            'peer': str(peer) if peer is not None else '',
         }
         # Strict reverse-path filtering can reject a legitimate public reply on
         # the VPN when the ordinary default is WAN. Adjust only the managed link.
@@ -478,7 +533,8 @@ def activate(protocol, policy, peer, gateway, zone, checkpoint=None):
                 rp.write_text('2\n')
             # No live traffic is marked until all sets, the route and the rule exist.
             command('nft', '-f', '-', data='create table ip ' + table + '\n')
-            add_set(table, 'bypass', bypass_ranges(main_routes, peer, *transport_peers()))
+            peers = [p for p in (peer, *transport_peers()) if p is not None]
+            add_set(table, 'bypass', bypass_ranges(main_routes, *peers))
             blocks, groups = [], None
             if plan:
                 groups = {}
@@ -605,6 +661,7 @@ def connection_policy(protocol):
         clientids.managed(protocol)
         or clientids.database()
         or any(clientids.named_l2tp(k) for k in l2tpprofiles.load())
+        or bool(proxyprofiles.load())
     ):
         return replace(policy, isolated=True)
     return policy
@@ -672,6 +729,7 @@ def status_fields(state, protocol):
         if saved.assigned:
             state['openvpn_clients'] = clientids.routing_catalog()
             state['l2tp_clients'] = l2tpprofiles.catalog()
+            state['proxy_clients'] = proxyprofiles.catalog()
         busy = state.get('l2tp_active') if protocol == 'openvpn' else state.get('openvpn_state') == 'busy'
         if busy:
             try:

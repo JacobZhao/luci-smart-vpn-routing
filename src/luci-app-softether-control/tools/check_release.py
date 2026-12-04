@@ -19,6 +19,7 @@ CERT_FILES = {'.pem', '.key', '.crt', '.cer', '.der', '.p12', '.pfx', '.p7b', '.
 PRIVATE_FILES = {
     'l2tp.json',
     'openvpn-profiles.json',
+    'proxy-profiles.json',
     'auth-user-pass',
     'chap-secrets',
     'pap-secrets',

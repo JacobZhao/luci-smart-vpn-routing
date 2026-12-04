@@ -57,6 +57,8 @@ def project(policy, service):
         services.add('openvpn')
     elif clientids.named_l2tp(service):
         services.add('l2tp')
+    elif clientids.named_proxy(service):
+        services.add('proxy')
     elif service == 'l2tp':
         services.add(l2tpprofiles.DEFAULT_TARGET)
     elif service == 'openvpn':

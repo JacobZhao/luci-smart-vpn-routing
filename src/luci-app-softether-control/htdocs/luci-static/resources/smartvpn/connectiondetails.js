@@ -97,7 +97,7 @@ function show(row, opener) {
 			[_('Connection stage'), _(s.stage)],
 			[_('Configured endpoint'), endpoint(s)]
 		];
-		if (s.process) rows.push([_('OpenVPN process'), _(s.process) + (s.pid ? ' · PID ' + s.pid : '')]);
+		if (s.process) rows.push([s.protocol === 'OpenVPN' ? _('OpenVPN process') : _('Client process'), _(s.process) + (s.pid ? ' · PID ' + s.pid : '')]);
 		if ('ipsec' in s)
 			rows.push([
 				_('IPsec transport association'),

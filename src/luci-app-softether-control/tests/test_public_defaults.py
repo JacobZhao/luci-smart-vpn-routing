@@ -13,6 +13,7 @@ sys.path.insert(0, str(ROOT / 'usr/libexec/softether-control'))
 import clientids
 import l2tpprofiles
 import nativeid
+import proxyprofiles
 import routing
 from router import Problem
 
@@ -26,10 +27,11 @@ class PublicDefaults(unittest.TestCase):
                  patch.object(clientids, 'DATABASE', root / 'openvpn.json'), \
                  patch.object(clientids, 'BASE', root / 'native'), \
                  patch.object(l2tpprofiles, 'DATABASE', root / 'l2tp.json'), \
+                 patch.object(proxyprofiles, 'DATABASE', root / 'proxy.json'), \
                  patch.object(routing, 'command') as command:
                 command.return_value.stdout = ''
                 initial = routing.describe(routing.read_policy(), catalog=True)
-                for field in ('sources', 'destinations', 'countries', 'openvpn_clients', 'l2tp_clients'):
+                for field in ('sources', 'destinations', 'countries', 'openvpn_clients', 'l2tp_clients', 'proxy_clients'):
                     self.assertEqual(initial[field], [])
                 self.assertFalse(initial['all_destinations'])
                 self.assertFalse(table.exists())

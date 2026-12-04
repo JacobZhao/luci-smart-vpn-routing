@@ -50,6 +50,10 @@ function serviceOptions(isDevice, clients, initial) {
 	appendClients('OpenVPN');
 	choices.push(['l2tp', 'L2TP/IPsec']);
 	appendClients('L2TP/IPsec');
+	choices.push(['proxy', _('Proxy / Tunnel')]);
+	(clients || []).filter(function(c) { return c.protocol === 'Proxy'; }).forEach(function(c) {
+		choices.push([c.id, (c.protocol_label || 'Proxy') + ' · ' + c.name]);
+	});
 	choices.push(['other', _('Other (configure later)')]);
 	if (initial && !choices.some(function (choice) { return choice[0] === initial; }))
 		choices.push([initial, initial]);
@@ -305,7 +309,8 @@ return view.extend({
 		if (!reply.via || !Array.isArray(reply.via.sources) || !Array.isArray(reply.via.destinations))
 			throw Error(_('Reload the page to load the VPN service settings.'));
 		this.profileOptions = (reply.openvpn_clients || []).map(function(c) { return Object.assign({protocol:'OpenVPN'}, c); })
-			.concat((reply.l2tp_clients || []).map(function(c) { return Object.assign({protocol:'L2TP/IPsec'}, c); }));
+			.concat((reply.l2tp_clients || []).map(function(c) { return Object.assign({protocol:'L2TP/IPsec'}, c); }))
+			.concat((reply.proxy_clients || []).map(function(c) { return Object.assign({protocol:'Proxy'}, c); }));
 		this.geoService.replaceChildren.apply(this.geoService, serviceOptions(false, this.profileOptions, reply.via.geoip));
 		this.saved = reply;
 		this.selected = new Set(reply.countries);
@@ -467,7 +472,7 @@ return view.extend({
 			text(
 				'p',
 				_(
-					'Automatic prefers OpenVPN when both services are connected. Rules assigned to a disconnected service or Other use the ordinary route. Reconnect the active VPNs to apply saved changes.'
+					'Automatic prefers OpenVPN when multiple services are connected. Rules assigned to a disconnected service or Other use the ordinary route. Reconnect the active VPNs to apply saved changes.'
 				)
 			)
 		]);

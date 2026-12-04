@@ -15,6 +15,8 @@ import l2tpprofiles
 import ovpnclients
 import ovpnsession
 import policyroute
+import proxy
+import proxyprofiles
 from router import Problem, command
 
 MAX_EVENTS = 50
@@ -427,11 +429,68 @@ def l2tp_details(key):
     )
 
 
+def proxy_hint(message):
+    if message.startswith('Could not resolve'):
+        return DNS
+    if message.startswith('Install '):
+        return 'Install the required proxy core package via opkg and retry.'
+    if re.search(r'tls|cert|x509|handshake', message, re.I):
+        return CERT
+    if re.search(r'exited|stopped unexpectedly|timed out|config|json', message, re.I):
+        return 'Review the server, port, protocol settings, and router system log.'
+    if re.search(r'fail|conflict|could not|unavailable|already in use|overlap', message, re.I):
+        return 'Check the reported phase, server settings, and VPN firewall zone.'
+    return ''
+
+
+def proxy_details(key):
+    profile = proxyprofiles.load().get(key)
+    if not profile:
+        raise Problem('Unknown proxy client.')
+    client = proxy.Client(key)
+    status = client.status(profile, include_routing=False)
+    events = []
+    issue = None
+    for line in status['events'].splitlines()[-MAX_EVENTS:]:
+        stamp, sep, message = line.partition('  ')
+        if not sep:
+            continue
+        at = router_time(stamp, '%Y-%m-%d %H:%M:%S')
+        hint = proxy_hint(message)
+        item = {'time': at, 'message': message[:512], 'detail': '', 'level': 'error' if hint else 'info'}
+        events.append(item)
+        if hint:
+            issue = dict(item, hint=hint)
+        elif message.startswith(('Starting ', 'Resolving ', 'Tunnel active')):
+            issue = None
+    phase = status['phase']
+    hint = proxy_hint(phase)
+    if hint and (not issue or issue['message'] != phase):
+        issue = {'time': None, 'message': phase, 'detail': '', 'hint': hint}
+    proto = profile.get('protocol', '')
+    return dict(
+        name=profile['name'],
+        protocol=proxyprofiles.PROTOCOL_LABELS.get(proto, proto),
+        server=profile.get('server', ''),
+        port=profile.get('port', 0),
+        transport=profile.get('transport', proto),
+        stage=phase,
+        issue=issue,
+        device=client.device,
+        addresses=status['addresses'][:2048],
+        events=events,
+        log_available=True,
+        **route_details(key, client.device, status['tunnel_present'], status['routes'])
+    )
+
+
 def collect(key):
     if key == clientids.NATIVE or clientids.named(key):
         return openvpn(key)
     if l2tpprofiles.valid_id(key):
         return l2tp_details(key)
+    if clientids.named_proxy(key):
+        return proxy_details(key)
     raise Problem('Unknown VPN client.')
 
 

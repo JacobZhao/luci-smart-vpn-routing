@@ -19,9 +19,9 @@ var enableClients = method('l2tp_enable', ['changes', 'apply']);
 var action = method('l2tp_action', ['id', 'action', 'revision']);
 return clientView.create(
 	{
-		'smartvpn.clientlist': '958d9cf63ff6d56f',
-		'smartvpn.connectiondetails': '9e1049522d437d71',
-		'smartvpn.policy': 'bee8eb735726c640'
+		'smartvpn.clientlist': '4f4b38cc978ced9a',
+		'smartvpn.connectiondetails': 'dbd8ff1de2a2a5e6',
+		'smartvpn.policy': '875d2b3b100a25b9'
 	},
 	function (clientList, connectionDetails, policyUI) {
 		function fresh() {

@@ -269,8 +269,8 @@ return baseclass.extend({
 							E('strong', {}, row.server || '—'),
 							E('div', { class: 'cbi-value-description' }, row.name)
 						]),
-						String(row.port),
-						row.proto === 'L2TP/IPsec' ? row.proto : String(row.proto).toUpperCase().replace('-CLIENT', ''),
+						String(row.port || '—'),
+						row.proto_label || (row.proto === 'L2TP/IPsec' ? row.proto : String(row.proto).toUpperCase().replace('-CLIENT', '')),
 						E('div', {}, actions)
 					];
 					return E(
@@ -317,7 +317,7 @@ return baseclass.extend({
 								locked
 							),
 							this.pickImport
-								? btn(_('Import .ovpn'), 'cbi-button-action', this.pickImport.bind(this), locked)
+								? btn(config.importLabel || _('Import .ovpn'), 'cbi-button-action', this.pickImport.bind(this), locked)
 								: ''
 						])
 					]),

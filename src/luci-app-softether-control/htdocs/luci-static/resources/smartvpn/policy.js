@@ -2,11 +2,13 @@
 'require baseclass';
 
 function assignment(value, service, state) {
-	var labels = { openvpn: 'OpenVPN', l2tp: 'L2TP/IPsec', other: _('Other (configure later)') };
+	var labels = { openvpn: 'OpenVPN', l2tp: 'L2TP/IPsec', proxy: _('Proxy / Tunnel'), other: _('Other (configure later)') };
 	var profile = (state.openvpn_clients || []).find(function(c) { return c.id === service; });
 	if (profile) return value + ' → OpenVPN · ' + profile.name;
 	var l2tp = (state.l2tp_clients || []).find(function(c) { return c.id === service; });
 	if (l2tp) return value + ' → L2TP/IPsec · ' + l2tp.name;
+	var proxy = (state.proxy_clients || []).find(function(c) { return c.id === service; });
+	if (proxy) return value + ' → ' + (proxy.protocol_label || _('Proxy / Tunnel')) + ' · ' + proxy.name;
 	return labels[service] ? value + ' → ' + labels[service] : value;
 }
 
