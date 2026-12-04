@@ -1,0 +1,523 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: zh_Hans\n"
+
+msgid "Account saved. Leave both fields blank to keep it."
+msgstr "已保存账户。两个字段留空可继续使用。"
+
+msgid "Adaptive"
+msgstr "自适应"
+
+msgid "Add OpenVPN client"
+msgstr "添加 OpenVPN 客户端"
+
+msgid "Add to routing table"
+msgstr "添加到路由表"
+
+msgid "Additional certificate chain"
+msgstr "额外证书链"
+
+msgid "Additional configuration"
+msgstr "额外配置"
+
+msgid "Additional servers and certificates"
+msgstr "备用服务器与证书"
+
+msgid "Additional servers"
+msgstr "备用服务器"
+
+msgid "Allow VPN server access to this router"
+msgstr "允许服务端访问本路由器"
+
+msgid "Authentication"
+msgstr "身份认证"
+
+msgid "Available for manual start."
+msgstr "启用后可手动启动。"
+
+msgid "Back to overview"
+msgstr "返回至概览"
+
+msgid "CA certificate"
+msgstr "CA 证书"
+
+msgid "Choose an .ovpn file of 128 KiB or less."
+msgstr "请选择不超过 128 KiB 的 .ovpn 文件。"
+
+msgid "Client certificate"
+msgstr "客户端证书"
+
+msgid "Client list"
+msgstr "客户端列表"
+
+msgid "Client name"
+msgstr "客户端名称"
+
+msgid "Client settings saved."
+msgstr "客户端设置已保存。"
+
+msgid "Edit OpenVPN client"
+msgstr "编辑 OpenVPN 客户端"
+
+msgid "Enter both the username and password."
+msgstr "请输入用户名和密码。"
+
+msgid "Framing only"
+msgstr "仅封装"
+
+msgid "Ignore pushed routes"
+msgstr "不拉取路由"
+
+msgid "Import .ovpn file"
+msgstr "导入 .ovpn 文件"
+
+msgid "Import .ovpn"
+msgstr "导入 .ovpn 文件"
+
+msgid "Imported client"
+msgstr "导入的客户端"
+
+msgid "Imported settings are ready to review."
+msgstr "已读取文件，请核对后保存。"
+
+msgid "Key direction"
+msgstr "密钥方向"
+
+msgid "LZO compression"
+msgstr "LZO 压缩"
+
+msgid "LZO mode"
+msgstr "LZO 模式"
+
+msgid "Loading client…"
+msgstr "正在读取客户端…"
+
+msgid "Managed on the Routing tab"
+msgstr "由「路由」页管理"
+
+msgid "Migrated client diagnostics and split routing setup"
+msgstr "已有客户端的诊断与分流设置"
+
+msgid "One server, port and protocol per line."
+msgstr "每行输入一个服务器、端口和协议，用空格分隔。"
+
+msgid "OpenVPN Client"
+msgstr "OpenVPN 客户端"
+
+msgid "OpenVPN client saved."
+msgstr "OpenVPN 客户端已保存。"
+
+msgid "Private key passphrase"
+msgstr "私钥密码"
+
+msgid "Private key"
+msgstr "私钥"
+
+msgid "Proxy port"
+msgstr "代理端口"
+
+msgid "Proxy server"
+msgstr "代理服务器"
+
+msgid "Remove this saved OpenVPN client?"
+msgstr "移除此 OpenVPN 客户端？"
+
+msgid "Routing error"
+msgstr "路由错误"
+
+msgid "Saved as suggestions. Add the routes you want on the Routing tab."
+msgstr "此处保存为建议路由。请在「路由」页添加需要使用的路由。"
+
+msgid "Saved. Leave blank to keep it."
+msgstr "已保存。留空可继续使用。"
+
+msgid "Server IP / hostname"
+msgstr "服务器 IP/域名"
+
+msgid "Start / Stop"
+msgstr "启动/关闭"
+
+msgid "Starting or reconnecting"
+msgstr "正在启动或重新连接"
+
+msgid "Static routes"
+msgstr "静态路由"
+
+msgid "Suggested IPv4 route"
+msgstr "建议的 IPv4 路由"
+
+msgid "Suggested OpenVPN routes"
+msgstr "OpenVPN 建议路由"
+
+msgid "Supply external credentials"
+msgstr "请补充外部凭据"
+
+msgid "TLS control-channel key"
+msgstr "TLS 控制通道密钥"
+
+msgid "There are no clients configured."
+msgstr "尚无任何配置"
+
+msgid "This destination is already in the routing table."
+msgstr "路由表中已有此目的地址。"
+
+msgid "Tunnel active"
+msgstr "隧道已连接"
+
+msgid "Unspecified"
+msgstr "未指定"
+
+msgid "Username and password"
+msgstr "用户名和密码"
+
+msgid "Disconnected"
+msgstr "已断开"
+
+msgid "Proxy"
+msgstr "代理"
+
+msgid "Delete"
+msgstr "删除"
+
+msgid "Delete the OpenVPN client “%s”?"
+msgstr "删除 OpenVPN 客户端“%s”？"
+
+msgid "The router will keep a protected backup of the migrated profile."
+msgstr "路由器会保留一份受保护的已迁移客户端配置备份。"
+
+msgid "Client deleted. Backup saved at %s."
+msgstr "客户端已删除。备份保存在 %s。"
+
+msgid "Client deleted."
+msgstr "客户端已删除。"
+
+msgid "L2TP/IPsec Client"
+msgstr "L2TP/IPsec 客户端"
+
+msgid "Add L2TP/IPsec client"
+msgstr "添加 L2TP/IPsec 客户端"
+
+msgid "Edit L2TP/IPsec client"
+msgstr "编辑 L2TP/IPsec 客户端"
+
+msgid "Delete the L2TP/IPsec client “%s”?"
+msgstr "删除 L2TP/IPsec 客户端“%s”？"
+
+msgid "Remote IKE identity"
+msgstr "远端 IKE 身份"
+
+msgid "Optional. Defaults to the server IP. Use @name for a DNS identity."
+msgstr "可选。默认使用服务器 IP；域名身份请使用 @名称。"
+
+msgid "Firewall zone"
+msgstr "防火墙区域"
+
+msgid "Automatic uses the VPN firewall zone. Enter a zone name to select another."
+msgstr "自动使用 VPN 防火墙区域，也可输入其他区域的名称。"
+
+msgid "PPP username"
+msgstr "PPP 用户名"
+
+msgid "PPP password"
+msgstr "PPP 密码"
+
+msgid "IPsec pre-shared key"
+msgstr "IPsec 预共享密钥"
+
+msgid "Saved credentials. Leave blank to keep them for this server."
+msgstr "凭据已保存。留空可继续用于此服务器。"
+
+msgid "Re-enter the account, password and pre-shared key when changing the server or IKE identity."
+msgstr "更改服务器或 IKE 身份时，请重新输入账户、密码和预共享密钥。"
+
+msgid "Connection details"
+msgstr "连接详情"
+
+msgid "IPsec transport association"
+msgstr "IPsec 传输安全关联"
+
+msgid "PPP address"
+msgstr "PPP 地址"
+
+msgid "Current PPP routes"
+msgstr "当前 PPP 路由"
+
+msgid "Recent session activity"
+msgstr "最近的会话活动"
+
+msgid "L2TP/IPsec client saved."
+msgstr "L2TP/IPsec 客户端已保存。"
+
+msgid "Stopping"
+msgstr "正在停止"
+
+msgid "Connection details for %s"
+msgstr "查看 %s 的连接详情"
+
+msgid "Connection failed"
+msgstr "连接失败"
+
+msgid "Connection stage"
+msgstr "连接阶段"
+
+msgid "Configured endpoint"
+msgstr "配置的服务器"
+
+msgid "OpenVPN process"
+msgstr "OpenVPN 进程"
+
+msgid "Running"
+msgstr "正在运行"
+
+msgid "Stopped"
+msgstr "已停止"
+
+msgid "Registered, waiting for process"
+msgstr "已注册，正在等待进程"
+
+msgid "Tunnel interface"
+msgstr "隧道接口"
+
+msgid "Tunnel IPv4 address"
+msgstr "隧道 IPv4 地址"
+
+msgid "Tunnel IPv4 routes"
+msgstr "隧道 IPv4 路由"
+
+msgid "Policy routing table"
+msgstr "策略路由表"
+
+msgid "Installing"
+msgstr "正在安装"
+
+msgid "Last recorded error"
+msgstr "最近一次错误"
+
+msgid "Recent connection events"
+msgstr "最近的连接日志"
+
+msgid "No connection events retained for this client."
+msgstr "路由器尚未保留此客户端的连接日志。"
+
+msgid "The router log is unavailable."
+msgstr "无法读取路由器日志。"
+
+msgid "Router log command"
+msgstr "路由器日志命令"
+
+msgid "Refresh now"
+msgstr "立即刷新"
+
+msgid "Reading connection details…"
+msgstr "正在读取连接详情…"
+
+msgid "Could not read connection details."
+msgstr "无法读取连接详情。"
+
+msgid "No tunnel address."
+msgstr "暂无隧道地址。"
+
+msgid "No tunnel routes."
+msgstr "暂无隧道路由。"
+
+msgid "Updated at %s"
+msgstr "更新时间 %s"
+
+msgid "Starting OpenVPN"
+msgstr "正在启动 OpenVPN"
+
+msgid "Resolving server"
+msgstr "正在解析服务器地址"
+
+msgid "Contacting server"
+msgstr "正在连接服务器"
+
+msgid "TLS negotiation"
+msgstr "正在进行 TLS 协商"
+
+msgid "Authenticating with server"
+msgstr "正在向服务器认证"
+
+msgid "Negotiating tunnel settings"
+msgstr "正在协商隧道参数"
+
+msgid "Setting up tunnel"
+msgstr "正在建立隧道"
+
+msgid "Installing routes"
+msgstr "正在安装路由"
+
+msgid "Tunnel initialized"
+msgstr "隧道初始化完成"
+
+msgid "Reconnecting"
+msgstr "正在重新连接"
+
+msgid "Disconnecting"
+msgstr "正在断开"
+
+msgid "Service status unavailable"
+msgstr "无法读取服务状态"
+
+msgid "Waiting for a tunnel address"
+msgstr "正在等待隧道地址"
+
+msgid "Waiting for the OpenVPN process"
+msgstr "正在等待 OpenVPN 进程"
+
+msgid "No shared data cipher"
+msgstr "客户端和服务器没有共同的数据加密算法"
+
+msgid "AUTH_FAILED — the server rejected authentication"
+msgstr "AUTH_FAILED：服务器拒绝了身份认证"
+
+msgid "Could not resolve the server address"
+msgstr "无法解析服务器地址"
+
+msgid "Server certificate or CA has expired"
+msgstr "服务器证书或 CA 证书已过期"
+
+msgid "Certificate is not yet valid"
+msgstr "证书尚未生效"
+
+msgid "Certificate issuer could not be verified"
+msgstr "无法验证证书签发者"
+
+msgid "Certificate verification failed"
+msgstr "证书验证失败"
+
+msgid "TLS key negotiation timed out"
+msgstr "TLS 密钥协商超时"
+
+msgid "TLS control-channel authentication failed"
+msgstr "TLS 控制通道认证失败"
+
+msgid "TLS handshake failed"
+msgstr "TLS 握手失败"
+
+msgid "Connection refused"
+msgstr "连接被拒绝"
+
+msgid "No network path to the server"
+msgstr "没有到服务器的网络路径"
+
+msgid "Connection timed out or was reset"
+msgstr "连接超时或被重置"
+
+msgid "Could not load a certificate or key"
+msgstr "无法加载证书或密钥"
+
+msgid "Could not open the tunnel device"
+msgstr "无法打开隧道设备"
+
+msgid "Could not configure tunnel routes or hooks"
+msgstr "无法配置隧道路由或钩子"
+
+msgid "A server-pushed option was rejected"
+msgstr "服务器推送的一项配置被拒绝"
+
+msgid "Invalid OpenVPN configuration option"
+msgstr "OpenVPN 配置选项无效"
+
+msgid "Could not apply server-pushed options"
+msgstr "无法应用服务器推送的配置"
+
+msgid "OpenVPN exited with a fatal error"
+msgstr "OpenVPN 遇到致命错误并退出"
+
+msgid "The OpenVPN process is in a restart loop"
+msgstr "OpenVPN 进程反复退出并重启"
+
+msgid "OpenVPN reported an error"
+msgstr "OpenVPN 报告了错误"
+
+msgid "See the instance log command for the original message."
+msgstr "可使用下方的日志命令查看此客户端的原始消息。"
+
+msgid "OpenVPN process started"
+msgstr "OpenVPN 进程已启动"
+
+msgid "Contacting the remote endpoint"
+msgstr "正在连接远端地址"
+
+msgid "TCP connection established"
+msgstr "TCP 连接已建立"
+
+msgid "Initial TLS packet received"
+msgstr "已收到首个 TLS 数据包"
+
+msgid "Peer certificate verified"
+msgstr "对端证书验证通过"
+
+msgid "TLS control channel established"
+msgstr "TLS 控制通道已建立"
+
+msgid "Peer connection initiated"
+msgstr "已发起对端连接"
+
+msgid "Server configuration received"
+msgstr "已收到服务器配置"
+
+msgid "Tunnel interface opened"
+msgstr "隧道接口已打开"
+
+msgid "Initialization sequence completed"
+msgstr "初始化完成"
+
+msgid "Restarting the connection"
+msgstr "正在重新建立连接"
+
+msgid "Closing the connection"
+msgstr "正在关闭连接"
+
+msgid "Check the server hostname and the router’s DNS resolution."
+msgstr "请检查服务器域名以及路由器的 DNS 解析。"
+
+msgid "Check the server address, port, transport protocol and reachability from the router."
+msgstr "请检查服务器地址、端口、传输协议以及路由器到服务器的连通性。"
+
+msgid "Check reachability and verify that the TLS control-channel key and key direction match the server."
+msgstr "请检查连通性，并核对 TLS 控制通道密钥和密钥方向是否与服务器一致。"
+
+msgid "Check the router clock, trusted CA, certificate validity and expected server identity."
+msgstr "请检查路由器时间、受信任的 CA、证书有效期和服务器身份。"
+
+msgid "Check the account and its access on the VPN server."
+msgstr "请核对 VPN 账号、密码和服务器上的访问权限。"
+
+msgid "Compare the server cipher with the data-ciphers setting in the OpenVPN profile."
+msgstr "请核对 OpenVPN 配置中 data-ciphers 允许的算法是否包含服务器使用的算法。"
+
+msgid "Review the client’s transport, certificates and additional OpenVPN options."
+msgstr "请检查客户端的传输协议、证书及 OpenVPN 额外配置。"
+
+msgid "Check the VPN firewall zone, assigned routes and routing table conflicts."
+msgstr "请检查 VPN 防火墙区域、分配的路由以及路由表冲突。"
+
+msgid "Check the server, remote IKE identity, pre-shared key and UDP ports 500 and 4500."
+msgstr "请核对服务器地址、远端 IKE 身份、预共享密钥和 UDP 端口 500、4500。"
+
+msgid "Check the PPP username, password and L2TP service on the server."
+msgstr "请核对 PPP 用户名、密码和服务器上的 L2TP 服务。"
+
+msgid "Check the IPsec peer and transport association."
+msgstr "请检查 IPsec 对端和传输安全关联。"
+
+msgid "Inspect the phase and recent events before retrying Stop."
+msgstr "请查看连接阶段和最近日志，然后重试停止。"
+
+msgid "Check the reported phase, the server settings and the VPN firewall zone."
+msgstr "请核对连接阶段、服务器设置和 VPN 防火墙区域。"
+
+msgid "Starting IPsec"
+msgstr "正在启动 IPsec"
+
+msgid "Negotiating IPsec"
+msgstr "正在协商 IPsec"
+
+msgid "Negotiating L2TP and PPP"
+msgstr "正在协商 L2TP 和 PPP"
+
+msgid "PPP connected with policy routing"
+msgstr "PPP 已连接，策略路由已安装"

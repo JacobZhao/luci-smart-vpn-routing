@@ -1,0 +1,9 @@
+IPv4 country data derived from DB-IP IP to Country Lite, December 2026.
+Copyright DB-IP.com. Source: https://db-ip.com/db/download/ip-to-country-lite
+License: Creative Commons Attribution 4.0 International (CC BY 4.0).
+https://creativecommons.org/licenses/by/4.0/
+
+Smart VPN Routing extracted the IPv4 records, omitted the unknown-country
+category and grouped the original inclusive address ranges by country.
+Source CSV SHA-256 (uncompressed):
+e6737dffa9fa0b5586ae25ccfebfd8fcc3d81bcc85e842735d414495a1c50fa0

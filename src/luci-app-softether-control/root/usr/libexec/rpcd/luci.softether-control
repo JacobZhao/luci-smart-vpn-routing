@@ -1,0 +1,253 @@
+#!/bin/sh
+# Fixed-purpose rpcd executable plugin. No request supplies a command or path.
+umask 077
+LC_ALL=C
+export LC_ALL
+. /usr/share/libubox/jshn.sh
+
+suffix=$(python3 -B /usr/libexec/softether-control/nativeid.py) || exit 1
+INSTANCE="softether_$suffix"
+DEVICE="ovpn_$suffix"
+BASE="/etc/openvpn/$INSTANCE"
+PROFILE="$BASE/client.conf"
+CONTROLLER='/usr/libexec/softether-control/repair_softether_fw4.sh'
+CLIENTS='/usr/libexec/softether-control/ovpnclients.py'
+DIAGNOSTICS='/usr/libexec/softether-control/diagnostics.py'
+L2CLIENTS='/usr/libexec/softether-control/l2tpclients.py'
+L2TP='/usr/libexec/softether-control/l2tp.py'
+L2TP_RUN='/var/run/softether-l2tp'
+ROUTING='/usr/libexec/softether-control/routing.py'
+ROUTE_FILE='/etc/softether-control/routes.conf'
+LEGACY_ROUTE_FILE='/etc/softether-routes.conf'
+SESSION_ROUTES='/var/run/smart-vpn-routing/openvpn-routes.conf'
+POLICY='/usr/libexec/softether-control/policyroute.py'
+LOCK='/var/run/softether-control.lock'
+LOCKED=0
+WORK=''
+CHILD=''
+
+cleanup() {
+    if [ -n "$CHILD" ]; then kill -TERM "$CHILD" 2>/dev/null; wait "$CHILD" 2>/dev/null; fi
+    [ -z "$WORK" ] || rm -rf "$WORK"
+    if [ "$LOCKED" = 1 ] && [ "$(cat "$LOCK/pid" 2>/dev/null)" = "$$" ]; then
+        rm -f "$LOCK/pid"
+        rmdir "$LOCK" 2>/dev/null
+    fi
+}
+trap cleanup 0
+trap 'exit 1' HUP INT TERM
+
+reply() {
+    json_init
+    json_add_boolean ok "$1"
+    [ -z "${2:-}" ] || json_add_string error "$2"
+    [ -z "${3:-}" ] || json_add_string output "$3"
+    json_dump
+}
+fail() { reply 0 "$1"; exit 0; }
+lock_mutation() {
+    if ! mkdir "$LOCK" 2>/dev/null; then
+        owner=$(cat "$LOCK/pid" 2>/dev/null)
+        case "$owner" in ''|*[!0-9]*) fail 'Another action holds the lock. Inspect /var/run/softether-control.lock if an earlier request was interrupted.';; esac
+        kill -0 "$owner" 2>/dev/null && fail 'Another VPN action is still running. Wait for it to finish.'
+        fail 'A previous action ended unexpectedly. Inspect processes and /var/run/softether-control.lock before removing the stale lock.'
+    fi
+    LOCKED=1
+    printf '%s\n' "$$" > "$LOCK/pid" || fail 'Could not record the action lock.'
+}
+read_service() {
+    SERVICE=$(ubus call service list '{"name":"openvpn"}' 2>/dev/null) || return 1
+    REGISTERED=0
+    [ -z "$(printf '%s\n' "$SERVICE" | jsonfilter -e "@.openvpn.instances.$INSTANCE" 2>/dev/null)" ] || REGISTERED=1
+    PID=$(printf '%s\n' "$SERVICE" | jsonfilter -e "@.openvpn.instances.$INSTANCE.pid" 2>/dev/null)
+    case "$PID" in ''|*[!0-9]*) PID=0;; esac
+    RUNNING=0
+    [ "$(printf '%s\n' "$SERVICE" | jsonfilter -e "@.openvpn.instances.$INSTANCE.running" 2>/dev/null)" != true ] || RUNNING=1
+    TUNNEL=0
+    ip link show dev "$DEVICE" >/dev/null 2>&1 && TUNNEL=1
+    return 0
+}
+expected_profile() {
+    [ ! -L "$BASE" ] && [ -f "$PROFILE" ] && [ ! -L "$PROFILE" ] &&
+        [ "$(uci -q get "openvpn.$INSTANCE")" = openvpn ] &&
+        [ "$(uci -q get "openvpn.$INSTANCE.config")" = "$PROFILE" ]
+}
+ensure_stopped() {
+    read_service || fail 'Could not verify OpenVPN process state.'
+    if [ "$REGISTERED" = 1 ] || [ "$TUNNEL" = 1 ]; then
+        fail 'Disconnect this VPN and wait for its process and tunnel device to disappear before replacing the CA.'
+    fi
+}
+safe_text() {
+    # Controller messages and OpenVPN logs never need to display credential lines.
+    sed '/[Pp][Aa][Ss][Ss][Ww][Oo][Rr][Dd]/d; /[Pp][Aa][Ss][Ss][Ww][Dd]/d; /PRIVATE KEY/d' | tail -c 16384
+}
+status() {
+    st_ok=1; st_error=''; REGISTERED=0; RUNNING=0; PID=0; TUNNEL=0
+    read_service || { st_ok=0; st_error='Could not read procd status.'; }
+    configured=0
+    if expected_profile && [ "$(cat "$BASE/.split-manual-v2" 2>/dev/null)" = "$INSTANCE-split-manual-v2" ]; then configured=1; fi
+    manual=0
+    if [ "$(uci -q get "openvpn.$INSTANCE.enabled")" = 0 ] && [ "$(uci -q get "openvpn.$INSTANCE.enable")" = 0 ]; then manual=1; fi
+    addresses=''; routes=''
+    if [ "$TUNNEL" = 1 ]; then
+        addresses=$(ip -4 -o addr show dev "$DEVICE" 2>/dev/null)
+        routes=$(ip -4 route show dev "$DEVICE" 2>/dev/null)
+    fi
+    logs=$(logread -e "$INSTANCE" 2>/dev/null | tail -n 50 | safe_text)
+    ca_exists=0; subject=''; issuer=''; not_before=''; not_after=''; fingerprint=''
+    if [ -f "$BASE/ca" ] && [ ! -L "$BASE/ca" ]; then
+        ca_exists=1
+        meta=$(openssl x509 -in "$BASE/ca" -noout -subject -issuer -startdate -enddate -fingerprint -sha256 2>/dev/null)
+        subject=$(printf '%s\n' "$meta" | sed -n 's/^subject=//p')
+        issuer=$(printf '%s\n' "$meta" | sed -n 's/^issuer=//p')
+        not_before=$(printf '%s\n' "$meta" | sed -n 's/^notBefore=//p')
+        not_after=$(printf '%s\n' "$meta" | sed -n 's/^notAfter=//p')
+        fingerprint=$(printf '%s\n' "$meta" | sed -n 's/^[Ss][Hh][Aa]256 Fingerprint=//p')
+    fi
+    json_init
+    json_add_boolean ok "$st_ok"
+    [ -z "$st_error" ] || json_add_string error "$st_error"
+    json_add_boolean configured "$configured"
+    json_add_boolean registered "$REGISTERED"
+    json_add_boolean running "$RUNNING"
+    json_add_boolean tunnel_present "$TUNNEL"
+    if [ -d "$L2TP_RUN" ]; then json_add_boolean l2tp_active 1; else json_add_boolean l2tp_active 0; fi
+    json_add_boolean manual_boot "$manual"
+    json_add_int pid "$PID"
+    json_add_string device "$DEVICE"
+    json_add_string addresses "$addresses"
+    json_add_string routes "$routes"
+    json_add_string logs "$logs"
+    json_add_object ca
+    json_add_boolean exists "$ca_exists"
+    json_add_string subject "$subject"
+    json_add_string issuer "$issuer"
+    json_add_string not_before "$not_before"
+    json_add_string not_after "$not_after"
+    json_add_string fingerprint "$fingerprint"
+    json_close_object
+    json_dump | "$POLICY" status
+}
+controller_action() {
+    [ -f "$CONTROLLER" ] && [ ! -L "$CONTROLLER" ] || fail 'The installed SoftEther controller is missing.'
+    WORK=$(mktemp -d /tmp/softether-rpc.XXXXXX) || fail 'Could not create a protected action directory.'
+    sh "$CONTROLLER" "$1" > "$WORK/output" 2>&1 &
+    CHILD=$!
+    wait "$CHILD"; result=$?; CHILD=''
+    output=$(safe_text < "$WORK/output")
+    if [ "$result" = 0 ]; then reply 1 '' "$output"; else reply 0 'The controller reported an error; inspect the action output.' "$output"; fi
+}
+replace_ca() {
+    expected_profile || fail 'The expected native OpenVPN instance/profile is missing or changed.'
+    [ -z "$(uci -q changes openvpn 2>/dev/null)" ] || fail 'Save or revert pending OpenVPN configuration changes first.'
+    [ "$(uci -q -P /var/state get "openvpn.$INSTANCE.config")" = "$PROFILE" ] || fail 'A runtime override selects another OpenVPN profile.'
+    [ ! -L "$BASE/ca" ] || fail 'The CA path is a symlink; review the configuration manually.'
+    managed_include=$(awk -v routes="$ROUTE_FILE" -v legacy="$LEGACY_ROUTE_FILE" -v session="$SESSION_ROUTES" '
+        /^[[:space:]]*(#|;|$)/ {next}
+        $1 == "ca" {if (NF != 2 || $2 != "ca") exit 1; count++}
+        $1 == "config" && NF == 2 && ($2 == routes || $2 == legacy || $2 == session) && ++managed == 1 {print $2; next}
+        $1 == "config" || $1 == "--config" || $1 == "--ca" || $1 ~ /^<\/?ca>$/ {exit 1}
+        END {if (count != 1) exit 1}
+    ' "$PROFILE") || fail 'The profile must contain exactly one plain ca ca directive and only the managed routing include.'
+    if [ -n "$managed_include" ]; then
+        "$POLICY" validate "$managed_include" >/dev/null 2>&1 || fail 'The managed routing include is invalid.'
+    fi
+    ensure_stopped
+    request=$(head -c 131073)
+    [ "${#request}" -le 131072 ] || fail 'The request is too large.'
+    case "$request" in *'\u0000'*) fail 'NUL characters are not accepted.';; esac
+    json_load "$request" 2>/dev/null || fail 'The request must be valid JSON.'
+    json_get_type pem_type pem
+    [ "$pem_type" = string ] || fail 'Supply the CA as a PEM string.'
+    json_get_var pem pem
+    [ -n "$pem" ] && [ "${#pem}" -le 65536 ] || fail 'The PEM must be nonempty and at most 64 KiB.'
+    WORK=$(mktemp -d "$BASE/.ca-update.XXXXXX") || fail 'Could not stage the CA in its destination filesystem.'
+    printf '%s\n' "$pem" > "$WORK/input.pem" || fail 'Could not stage the CA data.'
+    unset pem request
+    awk -v dir="$WORK" '
+        function bad() {failed=1; exit 1}
+        {sub(/\r$/, "")}
+        $0 == "-----BEGIN CERTIFICATE-----" {
+            if (inside) bad(); inside=1; body=0; n++; file=sprintf("%s/cert.%04d.pem",dir,n); print > file; next
+        }
+        $0 == "-----END CERTIFICATE-----" {
+            if (!inside || !body) bad(); print > file; close(file); inside=0; next
+        }
+        /^[[:space:]]*$/ {next}
+        /^[A-Za-z0-9+\/=]+$/ {if (!inside) bad(); body=1; print > file; next}
+        {bad()}
+        END {if (failed || inside || !n) exit 1; print n > (dir "/count")}
+    ' "$WORK/input.pem" || fail 'Only complete PEM CERTIFICATE blocks and whitespace are accepted; keys and other text are rejected.'
+    : > "$WORK/ca.new"
+    for cert in "$WORK"/cert.*.pem; do
+        openssl x509 -in "$cert" -outform DER -out "$WORK/parsed.der" 2>/dev/null || fail 'A certificate is malformed.'
+        sed '/^-----/d' "$cert" | tr -d '\n\r' > "$WORK/body.b64"
+        openssl base64 -d -A -in "$WORK/body.b64" -out "$WORK/input.der" 2>/dev/null || fail 'Invalid certificate base64.'
+        cmp -s "$WORK/input.der" "$WORK/parsed.der" || fail 'A certificate contains trailing data or an unsupported encoding.'
+        openssl x509 -in "$cert" -outform PEM >> "$WORK/ca.new" 2>/dev/null || fail 'Could not serialize a certificate.'
+    done
+    ensure_stopped
+    backup=$(mktemp -d "$BASE/.ca-backup.XXXXXX") || fail 'Could not create a protected CA backup.'
+    if [ -f "$BASE/ca" ]; then
+        cp "$BASE/ca" "$backup/ca" && chmod 600 "$backup/ca" || fail 'Could not back up the current CA.'
+    else
+        : > "$backup/previously-absent"
+    fi
+    chmod 600 "$WORK/ca.new" || fail 'Could not protect the replacement CA.'
+    mv -f "$WORK/ca.new" "$BASE/ca" || fail 'Could not atomically replace the CA.'
+    count=$(cat "$WORK/count")
+    reply 1 '' "Installed $count certificate(s). VPN remains stopped. Previous CA backup: $backup"
+}
+
+case "${1:-}" in
+    list)
+        printf '%s\n' '{"client_diagnostics":{"id":""},"l2tp_clients":{},"l2tp_get":{"id":""},"l2tp_profile_save":{"id":"","revision":"","profile":{},"apply":false},"l2tp_enable":{"changes":[],"apply":false},"l2tp_action":{"id":"","action":"","revision":""},"ovpn_clients":{},"ovpn_get":{"id":""},"ovpn_import":{"name":"","content":""},"ovpn_save":{"id":"","revision":"","profile":{},"content":"","apply":false},"ovpn_enable":{"changes":[],"apply":false},"ovpn_action":{"id":"","action":"","revision":""},"status":{},"setup":{},"connect":{},"disconnect":{},"replace_ca":{"pem":""},"l2tp_status":{},"l2tp_save":{"server":"","remote_id":"","zone":"","username":"","password":"","psk":""},"l2tp_connect":{},"l2tp_disconnect":{},"routing_get":{},"routing_save":{"destinations":[],"revision":"","sources":[],"countries":[],"all_destinations":false,"via":{}}}'
+        ;;
+    call)
+        case "${2:-}" in
+            client_diagnostics) "$DIAGNOSTICS";;
+            l2tp_clients|l2tp_get) "$L2CLIENTS" "$2";;
+            l2tp_profile_save|l2tp_enable|l2tp_action) lock_mutation; "$L2CLIENTS" "$2";;
+            ovpn_clients|ovpn_get|ovpn_import) "$CLIENTS" "$2";;
+            ovpn_save|ovpn_enable|ovpn_action) lock_mutation; "$CLIENTS" "$2";;
+            status) status;;
+            routing_get) "$ROUTING" routing_get;;
+            l2tp_status)
+                ovpn_state=unknown
+                if read_service; then
+                    if [ "$REGISTERED$RUNNING$TUNNEL" = 000 ]; then ovpn_state=stopped; else ovpn_state=busy; fi
+                fi
+                SOFTETHER_OPENVPN_STATE="$ovpn_state" "$L2TP" l2tp_status;;
+            setup|connect|disconnect|replace_ca|l2tp_save|l2tp_connect|l2tp_disconnect|routing_save)
+                lock_mutation
+                case "$2" in
+                    setup|connect)
+                        if [ "$2" = setup ] && [ -f /var/run/smart-vpn-routing/clients/openvpn/session.json ]; then fail 'Stop this OpenVPN client before changing its native setup.'; fi
+                        if [ "$2" = connect ] && [ -x "$CLIENTS" ] && "$CLIENTS" has-native; then "$CLIENTS" native-start; exit 0; fi
+                        if [ -d "$L2TP_RUN" ]; then
+                            "$POLICY" can-join openvpn >/dev/null 2>&1 || fail 'Reconnect L2TP/IPsec with a VPN service selected on the Routing tab.'
+                        fi
+                        if [ "$2" = setup ]; then controller_action setup; else controller_action on; fi;;
+                    l2tp_connect)
+                        read_service || fail 'Could not read the managed OpenVPN service state.'
+                        ovpn_state=stopped
+                        if [ "$REGISTERED$RUNNING$TUNNEL" != 000 ]; then
+                            ovpn_state=busy
+                            SOFTETHER_OPENVPN_STATE=busy "$POLICY" can-join l2tp >/dev/null 2>&1 || fail 'Reconnect OpenVPN with a VPN service selected on the Routing tab.'
+                        fi
+                        SOFTETHER_OPENVPN_STATE="$ovpn_state" "$L2TP" l2tp_connect;;
+                    l2tp_save|l2tp_disconnect) "$L2TP" "$2";;
+                    disconnect)
+                        if [ -x "$CLIENTS" ] && "$CLIENTS" has-native; then "$CLIENTS" native-stop; else controller_action off; fi;;
+                    replace_ca)
+                        if [ -x "$CLIENTS" ] && "$CLIENTS" has-native-edit; then fail 'Open the client editor to replace the saved CA.'; fi
+                        replace_ca;;
+                    routing_save) "$ROUTING" routing_save;;
+                esac
+                ;;
+            *) fail 'Unknown method.';;
+        esac
+        ;;
+    *) fail 'Use the rpcd list/call interface.';;
+esac
